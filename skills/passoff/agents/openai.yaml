@@ -1,0 +1,4 @@
+interface:
+  display_name: "Passoff"
+  short_description: "Find and resume Claude Code or Codex work from portable passoff files"
+  default_prompt: "Use Passoff to find prior Claude Code or Codex sessions by title, tag, id, or natural-language phrase; generate .passoff/current.md; and continue the selected session in the current coding agent."

@@ -1,0 +1,43 @@
+{
+  "name": "passoff",
+  "version": "0.1.0",
+  "description": "Portable CLI for transferring coding-agent sessions between Claude Code and Codex.",
+  "type": "module",
+  "homepage": "https://github.com/iamjr15/passoff#readme",
+  "bugs": {
+    "url": "https://github.com/iamjr15/passoff/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iamjr15/passoff.git"
+  },
+  "bin": {
+    "passoff": "bin/passoff.js"
+  },
+  "keywords": [
+    "ai",
+    "agents",
+    "claude",
+    "codex",
+    "cli",
+    "passoff"
+  ],
+  "scripts": {
+    "postinstall": "node scripts/install-skills.js --postinstall",
+    "prepublishOnly": "npm test",
+    "check:pack": "npm pack --dry-run",
+    "check:publish": "npm publish --dry-run",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "bin",
+    "scripts",
+    "src",
+    "skills",
+    "README.md"
+  ],
+  "license": "MIT"
+}
