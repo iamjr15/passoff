@@ -1,0 +1,57 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+# id-token: write -> REQUIRED so npm can mint a short-lived OIDC credential.
+# contents: read  -> needed by actions/checkout. No GitHub Release is created.
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to npm (OIDC trusted publishing)
+    runs-on: ubuntu-latest
+    # The package's postinstall skill-installer honors this flag (scripts/install-skills.js);
+    # keep it a clean no-op in CI so it never writes into the runner home.
+    env:
+      PASSOFF_SKIP_SKILL_INSTALL: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      # Guarantee npm >= 11.5.1 (the OIDC trusted-publishing floor) regardless of
+      # which 24.x setup-node resolves.
+      - name: Ensure npm supports OIDC trusted publishing
+        run: npm install -g npm@latest
+
+      # No lockfile is committed and the package has zero dependencies, so
+      # `npm install` is used (npm ci requires a lockfile).
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run tests
+        run: npm test
+
+      # Make the git tag the source of truth for the published version
+      # (--allow-same-version => no-op when package.json already matches). Ephemeral.
+      - name: Sync package version to tag
+        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+
+      # OIDC trusted publishing: no NODE_AUTH_TOKEN here (a static token preempts OIDC).
+      # Provenance is automatic under OIDC; --provenance keeps it explicit.
+      - name: Publish to npm
+        run: npm publish --provenance --access public
